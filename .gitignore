@@ -1,2 +1,5 @@
 /.idea/
 /target/
+/kafka-healthcheck-stop-starter/target/
+/kafka-healthcheck-stop-starter-healthcheck/target/
+/kafka-healthcheck-stop-starter-service/target/
