@@ -50,7 +50,7 @@ public class SwitchRunningTypeAutoConfiguration {
                 .map(Class::getSimpleName)
                 .collect(Collectors.joining(", ", "{", "}")));
 
-        return new ServiceManager(resourceManagers, healthClient, switchRunningTypeProperties.differentTypeRequestBorder());
+        return new ServiceManager(resourceManagers, healthClient, switchRunningTypeProperties.differentTypeRequestBorder(), switchRunningTypeProperties.initRunningType());
     }
 
 

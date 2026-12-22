@@ -4,15 +4,12 @@ import com.barabanov.starters.switchRunningType.RunningType;
 import com.barabanov.starters.switchRunningType.managers.ResourceManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.ApplicationContext;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.listener.MessageListenerContainer;
 
 import java.util.Collection;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import static com.barabanov.starters.switchRunningType.RunningType.CONNECTED;
 import static com.barabanov.starters.switchRunningType.RunningType.DETACHED;
@@ -24,11 +21,9 @@ public class KafkaContainerManager implements ResourceManager {
 
     private final ApplicationContext applicationContext;
     private final Optional<KafkaListenerEndpointRegistry> kafkaListenerEndpointRegistryOptional;
-
-    private final Set<String> unstoppableTopicNames;
+    private final KafkaContainerHelper kafkaContainerHelper;
     private final IdHolder<String> kafkaStoppedContainerIdHolder;
     private RunningType currentManagerRunningType;
-
 
 
     @Override
@@ -86,17 +81,8 @@ public class KafkaContainerManager implements ResourceManager {
     private void stopKafkaContainers(Collection<MessageListenerContainer> kafkaContainers) {
 
         for (MessageListenerContainer kafkaContainer : kafkaContainers) {
-            if (kafkaContainer == null)
-                continue;
 
-            boolean isContainerStoppable = Optional.ofNullable(kafkaContainer.getAssignedPartitions())
-                    .stream()
-                    .flatMap(Collection::stream)
-                    .filter(Objects::nonNull)
-                    .map(TopicPartition::topic)
-                    .noneMatch(unstoppableTopicNames::contains);
-
-            if (isContainerStoppable && kafkaContainer.isRunning()) {
+            if (kafkaContainerHelper.isContainerStoppable(kafkaContainer) && kafkaContainer.isRunning()) {
                 log.warn("Останавливается KafkaContainer с listenerId: {}", kafkaContainer.getListenerId());
                 kafkaContainer.stop();
                 kafkaStoppedContainerIdHolder.add(kafkaContainer.getListenerId());

@@ -1,0 +1,20 @@
+switch-running-type:
+  health-endpoint:
+    url: "http://localhost:7070/healthcheck/health"
+  kafka:
+    unstoppable-topic-names:
+      - "TRAIN_TOPIC"
+
+spring:
+  kafka:
+    bootstrap-servers:
+      - localhost:9092
+    consumer:
+      group-id: service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+#logging:
+#  level:
+#    com.barabanov: DEBUG

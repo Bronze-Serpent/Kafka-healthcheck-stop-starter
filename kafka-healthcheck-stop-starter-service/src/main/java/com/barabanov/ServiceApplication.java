@@ -5,9 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 @SpringBootApplication
-public class HealthCheckApplicationRunner {
+public class ServiceApplication {
 
     static void main(String[] args) {
-        SpringApplication.run(HealthCheckApplicationRunner.class, args);
+        SpringApplication.run(ServiceApplication.class, args);
     }
 }
