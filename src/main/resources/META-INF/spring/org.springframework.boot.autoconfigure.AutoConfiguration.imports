@@ -1,0 +1,2 @@
+com.barabanov.starters.switchRunningType.autoconfig.KafkaContainerManagerAutoConfiguration
+com.barabanov.starters.switchRunningType.autoconfig.SwitchRunningTypeAutoConfiguration

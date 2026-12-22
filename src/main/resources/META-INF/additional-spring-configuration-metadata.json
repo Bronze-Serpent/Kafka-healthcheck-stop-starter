@@ -1,0 +1,11 @@
+{
+  "properties": [
+    {
+      "name": "switch-running-type.sync-delay-duration",
+      "type": "java.time.Duration",
+      "sourceType": "com.barabanov.starters.switchRunningType.autoconfig.SwitchRunningTypeAutoConfiguration",
+      "description": "Задержка между завершением предыдущей синхронизацией состояния приложения и началом следующей.",
+      "defaultValue": "PT10S"
+    }
+  ]
+}
