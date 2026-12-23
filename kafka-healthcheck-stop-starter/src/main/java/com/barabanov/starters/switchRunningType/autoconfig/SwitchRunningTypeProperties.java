@@ -1,6 +1,5 @@
 package com.barabanov.starters.switchRunningType.autoconfig;
 
-import com.barabanov.starters.switchRunningType.RunningType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
@@ -11,7 +10,7 @@ import java.time.Duration;
 @ConfigurationProperties("switch-running-type")
 public record SwitchRunningTypeProperties(
         @DefaultValue("3") Integer differentTypeRequestBorder,
-        @DefaultValue("DETACHED") RunningType initRunningType,
+        @DefaultValue("PT10S") Duration syncDelayDuration,
         HealthEndpointProperties healthEndpoint
 ) {
 

@@ -11,9 +11,6 @@ import org.springframework.kafka.listener.MessageListenerContainer;
 import java.util.Collection;
 import java.util.Optional;
 
-import static com.barabanov.starters.switchRunningType.RunningType.CONNECTED;
-import static com.barabanov.starters.switchRunningType.RunningType.DETACHED;
-
 
 @Slf4j
 @RequiredArgsConstructor
@@ -23,27 +20,18 @@ public class KafkaContainerManager implements ResourceManager {
     private final Optional<KafkaListenerEndpointRegistry> kafkaListenerEndpointRegistryOptional;
     private final KafkaContainerHelper kafkaContainerHelper;
     private final IdHolder<String> kafkaStoppedContainerIdHolder;
-    private RunningType currentManagerRunningType;
 
-
+//TODO: контейнеры создаваемые в рантайме будут помечены как  autoSturtup false у SmartLifesycle. Однако Поскольку запускать их будет не DefaultLifecycleProcessor -> пользовтель вручную ывзовет старт. И при DETACHED такие контейнеры нужно отлавливать при следующем синке и останавливать
     @Override
     public void syncRunningType(RunningType targetRunningType) {
 
         switch (targetRunningType) {
             case CONNECTED -> {
-                if (kafkaStoppedContainerIdHolder.isEmpty()) {
-                    currentManagerRunningType = CONNECTED;
+                if (kafkaStoppedContainerIdHolder.isEmpty())
                     return;
-                }
                 startKafkaContainers();
-                currentManagerRunningType = CONNECTED;
             }
-            case DETACHED -> {
-                if (currentManagerRunningType == DETACHED)
-                    return;
-                stopKafkaContainers();
-                currentManagerRunningType = DETACHED;
-            }
+            case DETACHED -> stopKafkaContainers();
         }
     }
 
@@ -82,7 +70,7 @@ public class KafkaContainerManager implements ResourceManager {
 
         for (MessageListenerContainer kafkaContainer : kafkaContainers) {
 
-            if (kafkaContainerHelper.isContainerStoppable(kafkaContainer) && kafkaContainer.isRunning()) {
+            if (kafkaContainer.isRunning() && kafkaContainerHelper.isContainerStoppable(kafkaContainer)) {
                 log.warn("Останавливается KafkaContainer с listenerId: {}", kafkaContainer.getListenerId());
                 kafkaContainer.stop();
                 kafkaStoppedContainerIdHolder.add(kafkaContainer.getListenerId());

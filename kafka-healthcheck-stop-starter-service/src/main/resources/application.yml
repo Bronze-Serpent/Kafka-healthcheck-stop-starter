@@ -3,7 +3,7 @@ switch-running-type:
     url: "http://localhost:7070/healthcheck/health"
   kafka:
     unstoppable-topic-names:
-      - "TRAIN_TOPIC"
+#      - "TRAIN_TOPIC"
 
 spring:
   kafka:

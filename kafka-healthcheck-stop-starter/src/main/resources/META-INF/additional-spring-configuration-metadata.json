@@ -1,11 +1,10 @@
 {
   "properties": [
     {
-      "name": "switch-running-type.sync-delay-duration",
-      "type": "java.time.Duration",
+      "name": "switch-running-type.kafka.unstoppable-topic-names",
+      "type": "java.util.Set<java.lang.String>",
       "sourceType": "com.barabanov.starters.switchRunningType.autoconfig.SwitchRunningTypeAutoConfiguration",
-      "description": "Задержка между завершением предыдущей синхронизацией состояния приложения и началом следующей.",
-      "defaultValue": "PT10S"
+      "description": "Имена топиков которые не будут останавливаться стартером. Данные значения применяются и в случае использования topicPattern настройки."
     }
   ]
 }
