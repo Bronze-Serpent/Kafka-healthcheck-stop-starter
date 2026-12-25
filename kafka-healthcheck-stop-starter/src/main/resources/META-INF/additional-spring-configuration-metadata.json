@@ -3,8 +3,14 @@
     {
       "name": "switch-running-type.kafka.unstoppable-topic-names",
       "type": "java.util.Set<java.lang.String>",
-      "sourceType": "com.barabanov.starters.switchRunningType.autoconfig.SwitchRunningTypeAutoConfiguration",
+      "sourceType": "com.barabanov.starters.switchRunningType.autoconfig.KafkaContainerManagerAutoConfiguration",
       "description": "Имена топиков которые не будут останавливаться стартером. Данные значения применяются и в случае использования topicPattern настройки."
+    },
+    {
+      "name": "switch-running-type.kafka.enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "com.barabanov.starters.switchRunningType.autoconfig.KafkaContainerManagerAutoConfiguration",
+      "description": "Флаг позволяющий отключить управление kafka контейнерами."
     }
   ]
 }

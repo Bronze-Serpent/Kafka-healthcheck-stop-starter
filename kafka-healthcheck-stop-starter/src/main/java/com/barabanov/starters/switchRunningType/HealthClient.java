@@ -11,7 +11,7 @@ import java.time.Duration;
 
 
 @Slf4j
-public class HealthClient {
+public class HealthClient implements AutoCloseable {
 
     private final HttpClient httpClient;
     private final HttpRequest httpHealthRequest;
@@ -35,9 +35,14 @@ public class HealthClient {
             return healthEndpointResponse.statusCode() / 100 == 2;
         } catch (Exception e) {
 
-            log.debug("Ошибка при обращении к health endpoint: {}", StandardStackTracePrinter.rootLast().printStackTraceToString(e));
+            log.debug("Ошибка при обращении к health endpoint", e);
             return false;
         }
     }
 
+
+    @Override
+    public void close() {
+        httpClient.close();
+    }
 }

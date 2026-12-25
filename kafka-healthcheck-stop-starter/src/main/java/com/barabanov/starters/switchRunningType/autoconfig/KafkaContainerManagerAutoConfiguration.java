@@ -6,6 +6,7 @@ import com.barabanov.starters.switchRunningType.managers.kafka.KafkaContainerHel
 import com.barabanov.starters.switchRunningType.managers.kafka.KafkaContainerManager;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -22,10 +23,12 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 
-//TODO: добавить настройку unstoppable topic в описание
 /**
  * TODO: описать почему OnClass
+ * TODO: добавить readMe, где описать общую логику работы, привести пример минимальной конфигурации стартера, рассказать о том что внутри используется шедулер и важно помнить про количество задач в шедулере.
+ * TODO: И потом отдельно описать менеджер для управления kafka, пример его минимальной конфигурации, рассказать о поддерживаемых типах конфигурацией kafkaContainer, о том что поддерживается кастомайзер, о топиках которые можно добавить в исключения
  */
+@ConditionalOnBooleanProperty(prefix = "switch-running-type.kafka", name = "enabled")
 @AutoConfiguration(before = SwitchRunningTypeAutoConfiguration.class, after = KafkaAutoConfiguration.class)
 @ConditionalOnClass({AbstractMessageListenerContainer.class, KafkaListenerEndpointRegistry.class})
 @Conditional(OnListenerRegistryOrOnListenerContainer.class)

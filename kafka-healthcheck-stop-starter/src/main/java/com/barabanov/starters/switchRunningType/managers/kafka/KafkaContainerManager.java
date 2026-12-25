@@ -21,7 +21,8 @@ public class KafkaContainerManager implements ResourceManager {
     private final KafkaContainerHelper kafkaContainerHelper;
     private final IdHolder<String> kafkaStoppedContainerIdHolder;
 
-//TODO: контейнеры создаваемые в рантайме будут помечены как  autoSturtup false у SmartLifesycle. Однако Поскольку запускать их будет не DefaultLifecycleProcessor -> пользовтель вручную ывзовет старт. И при DETACHED такие контейнеры нужно отлавливать при следующем синке и останавливать
+
+    //TODO: контейнеры создаваемые в рантайме будут помечены как  autoSturtup false у SmartLifesycle. Однако Поскольку запускать их будет не DefaultLifecycleProcessor -> пользовтель вручную ывзовет старт. И при DETACHED такие контейнеры нужно отлавливать при следующем синке и останавливать
     @Override
     public void syncRunningType(RunningType targetRunningType) {
 
@@ -37,43 +38,46 @@ public class KafkaContainerManager implements ResourceManager {
 
 
     private void startKafkaContainers() {
-        try {
-            Collection<MessageListenerContainer> allKafkaContainers = kafkaListenerEndpointRegistryOptional.map(KafkaListenerEndpointRegistry::getAllListenerContainers)
-                    .orElseGet(() -> this.applicationContext.getBeansOfType(MessageListenerContainer.class, true, false)
-                            .values());
+        Collection<MessageListenerContainer> allKafkaContainers = kafkaListenerEndpointRegistryOptional.map(KafkaListenerEndpointRegistry::getAllListenerContainers)
+                .orElseGet(() -> this.applicationContext.getBeansOfType(MessageListenerContainer.class, true, false)
+                        .values());
 
-            for (MessageListenerContainer kafkaContainer : allKafkaContainers) {
+        for (MessageListenerContainer kafkaContainer : allKafkaContainers) {
+            try {
                 if (kafkaStoppedContainerIdHolder.contains(kafkaContainer.getListenerId())) {
                     log.warn("Запускается KafkaContainer с listenerId: {}", kafkaContainer.getListenerId());
                     kafkaContainer.start();
                     kafkaStoppedContainerIdHolder.remove(kafkaContainer.getListenerId());
                 }
+            } catch (Exception e) {
+                log.error("При запуске Kafka контейнера произошла ошибка!", e);
             }
-        } catch (Exception e) {
-            log.error("При запуске Kafka контейнеров произошла ошибка!", e);
         }
+
     }
 
+
     private void stopKafkaContainers() {
-        try {
-            if (kafkaListenerEndpointRegistryOptional.isPresent()) {
-                stopKafkaContainers(kafkaListenerEndpointRegistryOptional.get().getAllListenerContainers());
-            } else
-                stopKafkaContainers(this.applicationContext.getBeansOfType(MessageListenerContainer.class, true, false)
-                        .values());
-        } catch (Exception e) {
-            log.error("При остановке Kafka контейнеров произошла ошибка!", e);
-        }
+        if (kafkaListenerEndpointRegistryOptional.isPresent()) {
+            stopKafkaContainers(kafkaListenerEndpointRegistryOptional.get().getAllListenerContainers());
+        } else
+            stopKafkaContainers(this.applicationContext.getBeansOfType(MessageListenerContainer.class, true, false)
+                    .values());
     }
+
 
     private void stopKafkaContainers(Collection<MessageListenerContainer> kafkaContainers) {
 
         for (MessageListenerContainer kafkaContainer : kafkaContainers) {
 
-            if (kafkaContainer.isRunning() && kafkaContainerHelper.isContainerStoppable(kafkaContainer)) {
-                log.warn("Останавливается KafkaContainer с listenerId: {}", kafkaContainer.getListenerId());
-                kafkaContainer.stop();
-                kafkaStoppedContainerIdHolder.add(kafkaContainer.getListenerId());
+            try {
+                if (kafkaContainer.isRunning() && kafkaContainerHelper.isContainerStoppable(kafkaContainer)) {
+                    log.warn("Останавливается KafkaContainer с listenerId: {}", kafkaContainer.getListenerId());
+                    kafkaContainer.stop();
+                    kafkaStoppedContainerIdHolder.add(kafkaContainer.getListenerId());
+                }
+            } catch (Exception e) {
+                log.error("При остановке Kafka контейнера произошла ошибка!", e);
             }
         }
     }

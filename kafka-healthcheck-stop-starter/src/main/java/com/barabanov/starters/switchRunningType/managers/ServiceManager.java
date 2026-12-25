@@ -1,4 +1,4 @@
-package com.barabanov.starters.switchRunningType.managers;
+ package com.barabanov.starters.switchRunningType.managers;
 
 import com.barabanov.starters.switchRunningType.HealthClient;
 import com.barabanov.starters.switchRunningType.RunningType;
@@ -15,20 +15,21 @@ public class ServiceManager {
 
     private final List<ResourceManager> resourceManagers;
     private final HealthClient healthClient;
-    private final Integer differentTypeRequestBorder;
-    private Integer differentTypeRequestCount;
+    private final int differentTypeRequestBorder;
 
     private RunningType currentRunningType;
+
+    private int differentTypeRequestCount = 0;
+
 
     public ServiceManager(List<ResourceManager> resourceManagers, HealthClient healthClient, int differentTypeRequestBorder, RunningType initServiceRunningType) {
         this.resourceManagers = resourceManagers;
         this.healthClient = healthClient;
         this.differentTypeRequestBorder = differentTypeRequestBorder;
-        this.differentTypeRequestCount = 0;
         this.currentRunningType = initServiceRunningType;
     }
 
-
+    //TODO: сделать настройку на отключение. описать read me
     public RunningType syncApplicationRunningType() {
         RunningType targetRunningType = healthClient.isHealthEndpointAvailable()
                 ? CONNECTED
@@ -41,7 +42,8 @@ public class ServiceManager {
                 this.currentRunningType = targetRunningType;
                 differentTypeRequestCount = 0;
             }
-        }
+        } else
+            differentTypeRequestCount = 0;
 
         for (ResourceManager resourceManager : resourceManagers)
             resourceManager.syncRunningType(this.currentRunningType);
